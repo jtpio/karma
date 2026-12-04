@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { Game } from './engine/game';
 import { installDebugApi, installRecorder } from './debug';
 import { installTouchControls } from './touch';
+import { enterFullscreen, exitFullscreen, installFullscreenButton, isFullscreen } from './fullscreen';
 
 const params = new URLSearchParams(location.search);
 // ?record=<seconds>: frame-exact capture. Audio renders offline in lockstep with the game clock.
@@ -49,19 +50,7 @@ function begin(): void {
   splash.classList.add('hidden');
   document.body.classList.add('started');
   // ?fullscreen=0 is for automated tests: emulated touches lose their coordinates in headless fullscreen.
-  if (touchMode && params.get('fullscreen') !== '0') goFullscreen();
-}
-
-/**
- * Hide the browser bars and prefer landscape on phones; both are optional and may be refused.
- */
-function goFullscreen(): void {
-  const root = document.documentElement;
-  if (!root.requestFullscreen || document.fullscreenElement) return;
-  root
-    .requestFullscreen({ navigationUI: 'hide' })
-    .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
-    .catch(() => {});
+  if (touchMode && params.get('fullscreen') !== '0') enterFullscreen(true);
 }
 
 game
@@ -79,6 +68,13 @@ game
     console.error(e);
   });
 splash.addEventListener('click', begin);
+
+installFullscreenButton(touchMode);
+window.addEventListener('keydown', (e) => {
+  if (e.code !== 'KeyF' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (isFullscreen()) exitFullscreen();
+  else enterFullscreen(false);
+});
 
 /*
  * Mouse sensitivity: levels 1-20, 0.05x to 1x the original. Level 4 is the default.

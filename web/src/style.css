@@ -304,6 +304,57 @@ body.started .touch-hint {
 }
 
 /*
+ * Full-screen switch: top right, below the stock graph once the game runs.
+ */
+.fullscreen-btn {
+  position: fixed;
+  z-index: 11;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: calc(env(safe-area-inset-right, 0px) + 10px);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(6, 8, 10, 0.55);
+  color: var(--paper);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+body.started .fullscreen-btn {
+  top: calc(env(safe-area-inset-top, 0px) + 116px * var(--gui-scale, 1) + 10px);
+}
+
+.fullscreen-btn:hover,
+.fullscreen-btn:focus-visible {
+  border-color: var(--money);
+}
+
+.kbd-icon {
+  display: block;
+  width: 0.9rem;
+  height: 0.9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fullscreen-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/*
  * Short, wide screens (phones held sideways, small laptop windows): controls beside the title, no scrolling.
  */
 @media (orientation: landscape) and (max-height: 820px) {

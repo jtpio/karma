@@ -44,6 +44,8 @@ export class Gui {
     this.root.style.width = `${this.width}px`;
     this.root.style.height = `${this.height}px`;
     this.root.style.transform = this.scale === 1 ? '' : `scale(${this.scale})`;
+    // Lets page controls (the full-screen button) sit below the stock graph at any HUD size.
+    document.documentElement.style.setProperty('--gui-scale', String(this.scale));
   }
 
   reset(): void {

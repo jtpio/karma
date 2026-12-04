@@ -14,6 +14,8 @@ Gameplay code runs in Unity coordinates: the whole scene sits under a root mirro
 
 On a device without a mouse or trackpad, the game shows touch controls: drag on the left half to walk, drag on the right half to look, and buttons to grab, flip off and jump. It also lowers the rendering cost (pixel density, number of lights, people drawn only within 80 m). `?touch=1` or `?touch=0` forces either mode.
 
+The button at the top right (or the F key on a computer) switches full screen on and off. Phones also go full screen when the game starts; iPhone Safari does not allow full screen for web pages, so the button is hidden there.
+
 ## Develop
 
 ```bash
