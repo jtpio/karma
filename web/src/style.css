@@ -1,0 +1,73 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+}
+
+#game canvas {
+  display: block;
+}
+
+.gui {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.gui-label {
+  position: absolute;
+  white-space: pre;
+}
+
+.gui-texture {
+  position: absolute;
+}
+
+#splash {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  cursor: pointer;
+  text-align: center;
+  padding: 16px;
+}
+
+#splash h1 {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 6vw, 56px);
+}
+
+#splash .hint {
+  opacity: 0.8;
+  line-height: 1.6;
+}
+
+#splash.hidden {
+  display: none;
+}
+
+.sensitivity {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 280px);
+  cursor: default;
+}
+
+.sensitivity input {
+  width: 100%;
+  accent-color: #41c900;
+}

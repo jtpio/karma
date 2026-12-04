@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Douche of Wall Street</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="game"></div>
+    <div id="splash">
+      <h1>The Douche of Wall Street</h1>
+      <p>Global Game Jam 2014</p>
+      <p class="hint">Click to start. Space: start / jump. WASD: move. Mouse: look.<br />Left click: grab money. Right click (or Ctrl/Option + click): flip off.<br />- / +: mouse sensitivity.</p>
+      <div class="sensitivity">
+        <label for="sensitivity">Mouse sensitivity <output id="sensitivity-value">4</output></label>
+        <input id="sensitivity" type="range" min="1" max="20" step="1" value="4" />
+      </div>
+      <p id="status">Loading…</p>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
