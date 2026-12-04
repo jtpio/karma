@@ -7,7 +7,6 @@ import { register } from './scene';
  * Unity 4 legacy shaders double the light: diffuse * light * 2. three.js Lambert divides by PI.
  */
 const UNITY_TO_THREE = 2 * Math.PI;
-const POOL_SIZE = 10;
 
 export class Light extends Component {
   type = this.data.m_Type as number;
@@ -39,9 +38,12 @@ export class LightManager {
   private spots: THREE.SpotLight[] = [];
   private points: THREE.PointLight[] = [];
 
-  constructor(private game: Game) {
+  constructor(
+    private game: Game,
+    private poolSize = 10,
+  ) {
     game.scene.add(this.ambient);
-    for (let i = 0; i < POOL_SIZE; i++) {
+    for (let i = 0; i < this.poolSize; i++) {
       const s = new THREE.SpotLight(0xffffff, 0, 1, 1, 1, 0);
       game.scene.add(s, s.target);
       this.spots.push(s);
@@ -112,7 +114,7 @@ export class LightManager {
         .filter((l) => l.type === type && active(l))
         .map((l) => ({ l, d: l.gameObject.object.getWorldPosition(new THREE.Vector3()).distanceTo(camPos) - l.data.m_Range }))
         .sort((a, b) => a.d - b.d)
-        .slice(0, POOL_SIZE)
+        .slice(0, this.poolSize)
         .map((e) => e.l);
 
     const spots = near(0);

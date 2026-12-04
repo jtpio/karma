@@ -11,6 +11,7 @@ import './scripts/Misc';
 import * as THREE from 'three';
 import { Game } from './engine/game';
 import { installDebugApi, installRecorder } from './debug';
+import { installTouchControls } from './touch';
 
 const params = new URLSearchParams(location.search);
 // ?record=<seconds>: frame-exact capture. Audio renders offline in lockstep with the game clock.
@@ -19,7 +20,18 @@ const recordRate = 44100;
 const offline = recordSeconds > 0 ? new OfflineAudioContext(2, recordSeconds * recordRate, recordRate) : null;
 if (offline) THREE.AudioContext.setContext(offline as unknown as AudioContext);
 
-const game = new Game(document.getElementById('game')!);
+// Phones and tablets get on-screen controls; a device with a mouse or trackpad keeps the desktop controls.
+// ?touch=1 or ?touch=0 forces either mode.
+const touchParam = params.get('touch');
+const touchMode =
+  touchParam === '1' || (touchParam !== '0' && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches);
+document.body.classList.toggle('touch-device', touchMode);
+
+const game = new Game(document.getElementById('game')!, { mobile: touchMode, record: !!offline });
+if (touchMode) {
+  game.input.allowPointerLock = false;
+  installTouchControls(game, document.body);
+}
 if (offline) {
   game.manualClock = true;
   installRecorder(game, offline);
@@ -35,12 +47,31 @@ function begin(): void {
   // Browsers only allow sound after a user gesture.
   if (!offline) game.listener.context.resume();
   splash.classList.add('hidden');
+  document.body.classList.add('started');
+  // ?fullscreen=0 is for automated tests: emulated touches lose their coordinates in headless fullscreen.
+  if (touchMode && params.get('fullscreen') !== '0') goFullscreen();
+}
+
+/**
+ * Hide the browser bars and prefer landscape on phones; both are optional and may be refused.
+ */
+function goFullscreen(): void {
+  const root = document.documentElement;
+  if (!root.requestFullscreen || document.fullscreenElement) return;
+  root
+    .requestFullscreen({ navigationUI: 'hide' })
+    .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape'))
+    .catch(() => {});
 }
 
 game
   .start()
-  .then(() => {
-    status.textContent = 'Click to start';
+  .then(async () => {
+    // The HUD font also styles the start screen and the touch controls.
+    await Promise.all(Object.values(game.assets.manifest.fonts as Record<string, string>).map((f) => game.assets.loadFont(f)));
+    const font = [...game.assets.fonts.values()][0];
+    if (font) document.documentElement.style.setProperty('--game-font', `"${font}"`);
+    status.textContent = touchMode ? 'Tap to start' : 'Click to start';
     if (params.has('autostart')) begin();
   })
   .catch((e) => {

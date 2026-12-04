@@ -31,6 +31,16 @@ export class Input {
    * Player setting on top of the original sensitivity, which is far too fast for today's mice.
    */
   mouseScale = 0.2;
+  /**
+   * Analog stick from the touch controls (x: Horizontal, y: Vertical), or null when not touched.
+   */
+  stick: { x: number; y: number } | null = null;
+  private pendingLook = { x: 0, y: 0 };
+  private look = { x: 0, y: 0 };
+  /**
+   * Phones send emulated mouse events after touches; ignore mouse input shortly after a touch.
+   */
+  lastTouch = -1e9;
 
   constructor(private element: HTMLElement) {
     window.addEventListener('keydown', (e) => {
@@ -46,6 +56,7 @@ export class Input {
     // Which Unity button each DOM button press became, so the release matches it.
     const pressed = new Map<number, number>();
     element.addEventListener('mousedown', (e) => {
+      if (this.touchRecently()) return;
       const button = unityButton(e);
       pressed.set(e.button, button);
       this.pendingButtons.add(button);
@@ -60,6 +71,7 @@ export class Input {
     let skip = false;
     document.addEventListener('pointerlockchange', () => (skip = true));
     window.addEventListener('mousemove', (e) => {
+      if (this.touchRecently()) return;
       if (skip || Math.abs(e.movementX) > 400 || Math.abs(e.movementY) > 400) {
         skip = false;
         return;
@@ -74,6 +86,18 @@ export class Input {
   injectMouseDelta(dx: number, dy: number): void {
     this.pendingDelta.x += dx;
     this.pendingDelta.y += dy;
+  }
+
+  private touchRecently(): boolean {
+    return performance.now() - this.lastTouch < 1000;
+  }
+
+  /**
+   * Turn the view from a touch drag, in Unity "Mouse X/Y" axis units.
+   */
+  injectLook(x: number, y: number): void {
+    this.pendingLook.x += x;
+    this.pendingLook.y += y;
   }
 
   /**
@@ -99,6 +123,8 @@ export class Input {
     this.pendingButtons = new Set();
     this.delta = this.pendingDelta;
     this.pendingDelta = { x: 0, y: 0 };
+    this.look = this.pendingLook;
+    this.pendingLook = { x: 0, y: 0 };
     // Unity's default axes: gravity 3, sensitivity 3, snap.
     for (const [name, keys] of Object.entries(AXES)) {
       const target = (keys.pos.some((k) => this.held.has(k)) ? 1 : 0) - (keys.neg.some((k) => this.held.has(k)) ? 1 : 0);
@@ -138,12 +164,20 @@ export class Input {
   }
 
   getAxis(name: string): number {
-    if (name === 'Mouse X') return this.delta.x * MOUSE_SENSITIVITY * this.mouseScale;
-    if (name === 'Mouse Y') return -this.delta.y * MOUSE_SENSITIVITY * this.mouseScale;
+    if (name === 'Mouse X') return this.delta.x * MOUSE_SENSITIVITY * this.mouseScale + this.look.x;
+    if (name === 'Mouse Y') return -this.delta.y * MOUSE_SENSITIVITY * this.mouseScale + this.look.y;
+    if (this.stick && name === 'Horizontal') return this.stick.x;
+    if (this.stick && name === 'Vertical') return this.stick.y;
     return this.axes[name] ?? 0;
   }
 
+  /**
+   * Pointer lock is a mouse feature; on touch screens it would freeze the touch coordinates.
+   */
+  allowPointerLock = true;
+
   set lockCursor(lock: boolean) {
+    if (!this.allowPointerLock) return;
     if (lock && document.pointerLockElement !== this.element) {
       this.element.requestPointerLock?.()?.catch?.(() => {});
     } else if (!lock && document.pointerLockElement) document.exitPointerLock();

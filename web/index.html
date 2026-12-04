@@ -2,21 +2,48 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#06080a" />
     <title>The Douche of Wall Street</title>
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
     <div id="game"></div>
-    <div id="splash">
-      <h1>The Douche of Wall Street</h1>
-      <p>Global Game Jam 2014</p>
-      <p class="hint">Click to start. Space: start / jump. WASD: move. Mouse: look.<br />Left click: grab money. Right click (or Ctrl/Option + click): flip off.<br />- / +: mouse sensitivity.</p>
-      <div class="sensitivity">
-        <label for="sensitivity">Mouse sensitivity <output id="sensitivity-value">4</output></label>
-        <input id="sensitivity" type="range" min="1" max="20" step="1" value="4" />
+    <div id="splash" role="button" tabindex="0" aria-label="Start the game">
+      <div class="card">
+        <p class="eyebrow">Global Game Jam 2014 &middot; Malm&ouml;</p>
+        <h1>The Douche of Wall Street</h1>
+        <p class="goal">You need $ 9,999,999.</p>
+        <dl class="controls desktop-only">
+          <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Walk</dd>
+          <dt><kbd>Mouse</kbd></dt><dd>Look around</dd>
+          <dt><kbd>Left click</kbd></dt><dd>Grab their money</dd>
+          <dt><kbd>Right click</kbd></dt><dd>Flip them off (bonus). On a trackpad: Ctrl or Option + click</dd>
+          <dt><kbd>Space</kbd></dt><dd>Start from the intro, then jump</dd>
+          <dt><kbd>Esc</kbd></dt><dd>Release the mouse</dd>
+          <dt><kbd>-</kbd><kbd>+</kbd></dt><dd>Mouse sensitivity, also while you play</dd>
+        </dl>
+        <dl class="controls touch-only">
+          <dt><kbd>Left side</kbd></dt><dd>Drag to walk</dd>
+          <dt><kbd>Right side</kbd></dt><dd>Drag to look around</dd>
+          <dt><kbd>Grab</kbd></dt><dd>Grab their money</dd>
+          <dt><kbd>Flip off</kbd></dt><dd>Flip them off (bonus)</dd>
+          <dt><kbd>Jump</kbd></dt><dd>Jump</dd>
+        </dl>
+        <p class="note touch-only portrait-only">Turn your phone sideways for a wider view.</p>
+        <div class="sensitivity">
+          <label for="sensitivity"><span class="desktop-only">Mouse sensitivity</span><span class="touch-only">Look sensitivity</span></label>
+          <input id="sensitivity" type="range" min="1" max="20" step="1" value="4" />
+          <output id="sensitivity-value" for="sensitivity">4</output>
+        </div>
+        <p id="status">Loading&hellip;</p>
+        <p class="note">
+          <span class="desktop-only">Needs a keyboard, a mouse and sound.</span>
+          <span class="touch-only">Sound on.</span>
+          Web port of the original Unity game by Hussein Taher, Hanna Holmgren, Kunal Luthra and Jeremy Tuloup. Font by Torsten Hansson, music by
+          Patrik Martinsson. CC BY-NC 3.0.
+        </p>
       </div>
-      <p id="status">Loading…</p>
     </div>
     <script type="module" src="./src/main.ts"></script>
   </body>

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Assets } from './assets';
+import { batchStatic } from './batching';
 import { Component, GameObject, MIRROR, type Data } from './core';
 import { Effects } from './effects';
 import { Gui } from './gui';
@@ -45,6 +46,10 @@ export class Game {
   listener = new THREE.AudioListener();
   camera: THREE.PerspectiveCamera | null = null;
   roots: GameObject[] = [];
+  /**
+   * Holds the merged static meshes of the current level.
+   */
+  private batches = new THREE.Group();
   behaviours: Component[] = [];
   time = 0;
   levelTime = 0;
@@ -61,17 +66,30 @@ export class Game {
   private loading = false;
   onLevelLoaded?: (index: number) => void;
 
-  constructor(public container: HTMLElement) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  /**
+   * People farther than this (metres) are not drawn; null draws everyone, as the original did.
+   */
+  drawDistance: number | null = null;
+
+  /**
+   * `mobile` lowers the rendering cost for phones; `record` keeps frames readable for screen capture.
+   */
+  constructor(
+    public container: HTMLElement,
+    options: { mobile?: boolean; record?: boolean } = {},
+  ) {
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!options.record });
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, options.mobile ? 1.25 : 2));
+    if (options.mobile) this.drawDistance = 80;
     container.appendChild(this.renderer.domElement);
     this.world.matrix.copy(MIRROR);
     this.world.matrixAutoUpdate = false;
     this.scene.add(this.world);
+    this.world.add(this.batches);
     this.input = new Input(this.renderer.domElement);
     this.gui = new Gui(container, this);
-    this.lights = new LightManager(this);
+    this.lights = new LightManager(this, options.mobile ? 4 : 10);
     this.effects = new Effects(this);
     window.addEventListener('resize', () => this.resize());
     this.resize();
@@ -88,6 +106,7 @@ export class Game {
   resize(): void {
     this.renderer.setSize(this.width, this.height);
     this.effects.resize(this.width, this.height);
+    this.gui.resize();
     if (this.camera) {
       this.camera.aspect = this.width / this.height;
       this.camera.updateProjectionMatrix();
@@ -112,6 +131,7 @@ export class Game {
     this.loading = true;
     for (const r of [...this.roots]) this.destroyImmediate(r);
     this.roots = [];
+    this.batches.clear();
     this.behaviours = [];
     this.tweens.clear();
     this.physics.reset();
@@ -131,6 +151,8 @@ export class Game {
     this.roots = objects.filter((o) => !o.parent);
     this.navigation.build(objects);
     this.awake(objects);
+    this.world.updateMatrixWorld(true);
+    batchStatic(objects, this.batches);
     this.loading = false;
     this.onLevelLoaded?.(index);
   }
@@ -189,6 +211,15 @@ export class Game {
     this.render(realDt);
   }
 
+  private cullPeople(distance: number): void {
+    const eye = this.camera!.getWorldPosition(new THREE.Vector3());
+    const p = new THREE.Vector3();
+    for (const root of this.roots) {
+      if (!root.components.some((c) => c.data.type === 'NavMeshAgent')) continue;
+      root.object.visible = root.activeSelf && root.object.getWorldPosition(p).distanceTo(eye) < distance;
+    }
+  }
+
   /**
    * Advance the game by dt and draw one frame (manual clock mode).
    */
@@ -241,6 +272,7 @@ export class Game {
 
   private render(dt: number): void {
     if (this.loading || !this.camera) return;
+    if (this.drawDistance !== null) this.cullPeople(this.drawDistance);
     this.world.updateMatrixWorld(true);
     this.lights.update(this.camera);
     this.gui.begin();

@@ -7,15 +7,43 @@ export type Rect = { x: number; y: number; width: number; height: number };
  * Immediate-mode labels in the spirit of Unity's OnGUI, drawn with DOM elements.
  */
 export class Gui {
+  /**
+   * The scaled layer that holds labels and GUITextures, sized in GUI pixels.
+   */
   root: HTMLDivElement;
+  /**
+   * Screen size as the game's GUI code sees it (Unity's Screen.width and Screen.height).
+   */
+  width = 0;
+  height = 0;
+  scale = 1;
+  private frame: HTMLDivElement;
   private labels: HTMLDivElement[] = [];
   private used = 0;
   private measure = document.createElement('canvas').getContext('2d')!;
 
   constructor(container: HTMLElement, private game: Game) {
+    // The frame keeps the HUD out of phone notches; the root inside it is scaled down on small screens.
+    this.frame = document.createElement('div');
+    this.frame.className = 'gui';
     this.root = document.createElement('div');
-    this.root.className = 'gui';
-    container.appendChild(this.root);
+    this.root.className = 'gui-stage';
+    this.frame.appendChild(this.root);
+    container.appendChild(this.frame);
+  }
+
+  /**
+   * The original HUD was laid out for about 820 x 600 pixels; shrink it on smaller screens.
+   */
+  resize(): void {
+    const w = this.frame.clientWidth || this.game.width;
+    const h = this.frame.clientHeight || this.game.height;
+    this.scale = Math.min(1, Math.max(0.5, Math.min(w / 820, h / 600)));
+    this.width = w / this.scale;
+    this.height = h / this.scale;
+    this.root.style.width = `${this.width}px`;
+    this.root.style.height = `${this.height}px`;
+    this.root.style.transform = this.scale === 1 ? '' : `scale(${this.scale})`;
   }
 
   reset(): void {

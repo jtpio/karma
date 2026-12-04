@@ -10,6 +10,10 @@ A browser version of the Global Game Jam 2014 game, built from the original Unit
 
 Gameplay code runs in Unity coordinates: the whole scene sits under a root mirrored on Z, so positions, rotations and distances match the original scripts.
 
+## Phones and tablets
+
+On a device without a mouse or trackpad, the game shows touch controls: drag on the left half to walk, drag on the right half to look, and buttons to grab, flip off and jump. It also lowers the rendering cost (pixel density, number of lights, people drawn only within 80 m). `?touch=1` or `?touch=0` forces either mode.
+
 ## Develop
 
 ```bash

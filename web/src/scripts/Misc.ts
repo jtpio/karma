@@ -82,7 +82,7 @@ class StockMarket extends Component {
 
   update(dt: number): void {
     const g = this.getComponent(GUITexture)!;
-    g.pixelInset = { x: this.game.width - 256, y: this.game.height - 116, width: Math.min(256, Math.trunc(this.newX)), height: 116 };
+    g.pixelInset = { x: this.game.gui.width - 256, y: this.game.gui.height - 116, width: Math.min(256, Math.trunc(this.newX)), height: 116 };
     this.newX += dt * this.step;
   }
 }
@@ -93,7 +93,7 @@ class StockMarket extends Component {
 class StockMarketPosition extends Component {
   start(): void {
     const g = this.getComponent(GUITexture)!;
-    g.pixelInset = { x: this.game.width - 256, y: this.game.height - 116, width: 256, height: 116 };
+    g.pixelInset = { x: this.game.gui.width - 256, y: this.game.gui.height - 116, width: 256, height: 116 };
     g.img.style.zIndex = g.data.m_Texture?.tex?.endsWith('.png') ? '2' : '0';
   }
 }

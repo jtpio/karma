@@ -228,12 +228,13 @@ export class GUITexture extends Component {
 
   layout(): void {
     const p = this.gameObject.object.position;
-    const w = this.pixelInset.width || this.img.naturalWidth;
-    const h = this.pixelInset.height || this.img.naturalHeight;
+    // Like Unity, a zero-sized inset draws nothing (the stock graph starts at width 0).
+    const w = this.pixelInset.width;
+    const h = this.pixelInset.height;
     const visible = this.enabled && this.gameObject.activeInHierarchy && !this.gameObject.destroyed;
     this.img.style.display = visible ? 'block' : 'none';
-    this.img.style.left = `${p.x * this.game.width + this.pixelInset.x}px`;
-    this.img.style.bottom = `${p.y * this.game.height + this.pixelInset.y}px`;
+    this.img.style.left = `${p.x * this.game.gui.width + this.pixelInset.x}px`;
+    this.img.style.bottom = `${p.y * this.game.gui.height + this.pixelInset.y}px`;
     this.img.style.width = `${w}px`;
     this.img.style.height = `${h}px`;
   }

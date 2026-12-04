@@ -48,8 +48,8 @@ export class MoneyCounter extends Component {
   private moneyIn(): void {
     this.game.tweens.valueTo(this.gameObject, {
       name: 'moneyIn',
-      from: this.game.height + 70,
-      to: this.game.height / 2,
+      from: this.game.gui.height + 70,
+      to: this.game.gui.height / 2,
       time: 0.4,
       ease: 'easeInOutExpo',
       onUpdate: (v) => this.raiseGain(v),
@@ -86,7 +86,7 @@ export class MoneyCounter extends Component {
   gainUpStop(): void {
     this.game.tweens.valueTo(this.gameObject, {
       name: 'moneyOut',
-      from: this.game.height / 2,
+      from: this.game.gui.height / 2,
       to: -70.0,
       time: 0.4,
       delay: 2.0,
@@ -137,8 +137,8 @@ export class MoneyCounter extends Component {
 
   onGUI(): void {
     const gui = this.game.gui;
-    const W = this.game.width;
-    const H = this.game.height;
+    const W = this.game.gui.width;
+    const H = this.game.gui.height;
     gui.label({ x: 10, y: 10, width: 150, height: 100 }, this.goalString, this.goalStyle);
 
     const d = gui.calcSize(this.style, this.goalString);
